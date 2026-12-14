@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Device &amp; Browser Info — ERA TECH TOOLS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#d9d9d9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.back{display:inline-block;color:#c0c0c0;text-decoration:none;font-size:14px;margin-bottom:12px}
+h1{font-size:22px;color:#f0f0f0;margin-bottom:4px}
+.sub{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card h2{font-size:15px;color:#f0f0f0;margin-bottom:8px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 30%;background:#c0c0c0;color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:10px 8px;cursor:pointer;transition:transform .1s;text-align:center;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#222;color:#d9d9d9;border:1px solid #3a3a3a}
+.ok{color:#a8e6a1;font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:7px 6px;border-bottom:1px solid #242424;vertical-align:top}
+td:first-child{color:#8a8a8a;width:42%}
+td:last-child{color:#eee;word-break:break-word}
+footer{text-align:center;margin-top:22px;padding-bottom:10px}
+.brand{color:#8a8a8a;font-size:12px;line-height:1.7;margin-bottom:12px}
+.ch-btn{display:inline-flex;align-items:center;justify-content:center;background:#c0c0c0;color:#000;font-weight:700;padding:13px 22px;border-radius:10px;min-height:48px;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to Tools</a>
+<h1>Device &amp; Browser Info</h1>
+<div class="sub">Everything your browser reports about this device. Nothing leaves your phone.</div>
+<div class="card"><h2>Device</h2><table id="tDevice"></table></div>
+<div class="card"><h2>Screen</h2><table id="tScreen"></table></div>
+<div class="card"><h2>Network &amp; Battery</h2><table id="tNet"></table></div>
+<div class="card"><h2>Browser</h2><table id="tBrowser"></table>
+<div class="btnrow"><button class="btn" id="copyBtn">Copy All Info</button><button class="btn dark" id="refreshBtn">Refresh</button></div>
+<div class="ok" id="msg"></div></div>
+<footer>
+<div class="brand">DEVELOPER : PROFESSOR | PARI<br>TEAM : ERA | FAMILY</div>
+<a class="ch-btn" href="https://whatsapp.com/channel/0029VbBGjOwHLHQS9vUIIl27" target="_blank" rel="noopener">★ Join WhatsApp Channel</a>
+</footer>
+</div>
+<script>
+function rows(id,pairs){var h='';pairs.forEach(function(p){h+='<tr><td>'+p[0]+'</td><td>'+p[1]+'</td></tr>';});document.getElementById(id).innerHTML=h;}
+function yn(b){return b?'Yes':'No';}
+function gpu(){try{var c=document.createElement('canvas');var gl=c.getContext('webgl')||c.getContext('experimental-webgl');if(!gl)return 'Not available';var ext=gl.getExtension('WEBGL_debug_renderer_info');return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);}catch(e){return 'Not available';}}
+async function fill(){
+var n=navigator,s=screen;
+rows('tDevice',[
+['Platform',n.platform||'—'],
+['CPU cores',n.hardwareConcurrency||'—'],
+['Device memory',n.deviceMemory?n.deviceMemory+' GB':'Not reported'],
+['Touch points',n.maxTouchPoints],
+['GPU / Graphics',gpu()],
+['Language',n.language],
+['Timezone',Intl.DateTimeFormat().resolvedOptions().timeZone],
+['Local time',new Date().toLocaleString()]
+]);
+rows('tScreen',[
+['Screen size',s.width+' × '+s.height+' px'],
+['Available size',s.availWidth+' × '+s.availHeight+' px'],
+['Window size',window.innerWidth+' × '+window.innerHeight+' px'],
+['Pixel ratio',window.devicePixelRatio],
+['Color depth',s.colorDepth+' bit'],
+['Orientation',(s.orientation?s.orientation.type:'—')]
+]);
+var conn=n.connection||{};
+var net=[
+['Online',yn(n.onLine)],
+['Connection type',conn.effectiveType||'Not reported'],
+['Downlink estimate',conn.downlink?conn.downlink+' Mbps':'Not reported'],
+['Round trip time',conn.rtt?conn.rtt+' ms':'Not reported'],
+['Data saver',conn.saveData!==undefined?yn(conn.saveData):'Not reported']
+];
+try{if(n.getBattery){var b=await n.getBattery();net.push(['Battery level',Math.round(b.level*100)+'%']);net.push(['Charging',yn(b.charging)]);}else{net.push(['Battery','Not supported in this browser']);}}catch(e){net.push(['Battery','Not available']);}
+try{if(n.storage&&n.storage.estimate){var st=await n.storage.estimate();net.push(['Storage used',(st.usage/1048576).toFixed(1)+' MB of '+(st.quota/1073741824).toFixed(1)+' GB']);}}catch(e){}
+rows('tNet',net);
+rows('tBrowser',[
+['User agent',n.userAgent],
+['Cookies enabled',yn(n.cookieEnabled)],
+['Do Not Track',n.doNotTrack||'Not set'],
+['PDF viewer',yn(!!n.pdfViewerEnabled)],
+['WebGL',yn(!!(window.WebGLRenderingContext))],
+['Service workers',yn('serviceWorker' in n)]
+]);
+}
+document.getElementById('refreshBtn').addEventListener('click',function(){fill();document.getElementById('msg').textContent='Refreshed ✓';});
+document.getElementById('copyBtn').addEventListener('click',function(){
+var txt='';document.querySelectorAll('table').forEach(function(t){t.querySelectorAll('tr').forEach(function(r){txt+=r.cells[0].textContent+': '+r.cells[1].textContent+'\n';});});
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){document.getElementById('msg').textContent='Copied ✓';},function(){document.getElementById('msg').textContent='Copy failed in this browser.';});}
+else{document.getElementById('msg').textContent='Copy not supported in this browser.';}
+});
+fill();
+</script>
+</body>
+</html>
